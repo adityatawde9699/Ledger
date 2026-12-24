@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="add" android:enabled="true" android:icon="@drawable/ic_shortcut_add"
+        android:shortcutShortLabel="@string/shortcut_add_short" android:shortcutLongLabel="@string/shortcut_add">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.ledger"
+            android:targetClass="app.ledger.MainActivity">
+            <extra android:name="open" android:value="add" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="advisor" android:enabled="true" android:icon="@drawable/ic_shortcut_advisor"
+        android:shortcutShortLabel="@string/shortcut_advisor_short" android:shortcutLongLabel="@string/shortcut_advisor">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.ledger"
+            android:targetClass="app.ledger.MainActivity">
+            <extra android:name="open" android:value="advisor" />
+        </intent>
+    </shortcut>
+</shortcuts>

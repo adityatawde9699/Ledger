@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ledger</string>
+    <string name="shortcut_add">Add transaction</string>
+    <string name="shortcut_add_short">Add</string>
+    <string name="shortcut_advisor">Ask Amadeus</string>
+    <string name="shortcut_advisor_short">Advisor</string>
+    <string name="sms_channel">Bank SMS imports</string>
+    <string name="sms_channel_description">Tells you when Ledger finds new bank transactions in your SMS</string>
+</resources>

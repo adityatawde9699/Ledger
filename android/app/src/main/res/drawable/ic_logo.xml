@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In-app Ledger mark (frontend/src/components/ui.jsx LedgerLogo). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp" android:height="20dp" android:viewportWidth="20" android:viewportHeight="20">
+    <path android:fillColor="#B6E35A" android:pathData="M5,0h10a5,5 0,0 1,5 5v10a5,5 0,0 1,-5 5h-10a5,5 0,0 1,-5 -5v-10a5,5 0,0 1,5 -5z" />
+    <path android:strokeColor="#141415" android:strokeWidth="1.75" android:strokeLineCap="round"
+        android:strokeLineJoin="round" android:pathData="M6,5v10h4" />
+    <path android:strokeColor="#141415" android:strokeWidth="1.75" android:strokeLineCap="round"
+        android:pathData="M12,11.5h3M12,15h3" />
+</vector>

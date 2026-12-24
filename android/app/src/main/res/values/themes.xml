@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ledger_bg">#141415</color>
+    <style name="Theme.Ledger" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ledger_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <style name="Theme.Ledger.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/ledger_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
+        <item name="postSplashScreenTheme">@style/Theme.Ledger</item>
+    </style>
+</resources>
