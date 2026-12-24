@@ -14,6 +14,7 @@ from ..auth import get_current_user
 from ..cache import llm_cache
 from ..config import settings
 from ..db import get_db
+from ..helpers import ALLOWED_IMAGE_FORMATS
 from ..models import Account, Budget, Transaction, User
 from ..schemas import ProfileStatsOut, UserContext, UserProfileIn, UserProfileOut
 
@@ -70,7 +71,7 @@ def update_profile(
                 raw = base64.b64decode(encoded, validate=True)
                 if len(raw) > 2 * 1024 * 1024:
                     raise ValueError("Avatar too large")
-                with Image.open(BytesIO(raw)) as image:
+                with Image.open(BytesIO(raw), formats=ALLOWED_IMAGE_FORMATS) as image:
                     if image.format not in {"PNG", "JPEG", "WEBP"} or image.width * image.height > 16_000_000:
                         raise ValueError("Invalid avatar dimensions or format")
                     image.verify()

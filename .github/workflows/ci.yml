@@ -22,7 +22,11 @@ jobs:
       - name: Audit Python dependencies
         run: |
           python -m pip install pip-audit
-          pip-audit -r backend/requirements.txt
+          # GHSA-rr9w-vmjp-9cg9 (Pillow, no fixed release yet): a crash in ImageMath
+          # integer divide/modulo on crafted TIFF input. Ledger never calls ImageMath and
+          # decodes uploads only as PNG/JPEG/WebP (helpers.ALLOWED_IMAGE_FORMATS). Remove
+          # this ignore once Dependabot offers a patched Pillow.
+          pip-audit -r backend/requirements.txt --ignore-vuln GHSA-rr9w-vmjp-9cg9
 
   backend-postgres:
     # Production runs PostgreSQL; SQLite ignores VARCHAR lengths and other constraints,

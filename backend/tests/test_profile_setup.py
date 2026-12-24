@@ -147,3 +147,22 @@ def test_unused_removed_foreign_account_does_not_block_analysis(client):
     assert client.get("/summary?range=all", headers=AUTH_HEADER).json()["data_quality"]["currency_mismatch_count"] == 1
     assert client.delete(f"/accounts/{account_id}", headers=AUTH_HEADER).status_code == 200
     assert client.get("/summary?range=all", headers=AUTH_HEADER).json()["data_quality"]["currency_mismatch_count"] == 0
+
+
+def test_avatar_labelled_png_but_holding_a_tiff_is_rejected_without_decoding_it(client, monkeypatch):
+    import PIL.TiffImagePlugin
+
+    tiff = BytesIO()
+    Image.new("I", (1, 1)).save(tiff, format="TIFF")
+    opened = []
+    real_open = PIL.TiffImagePlugin.TiffImageFile._open
+    monkeypatch.setattr(PIL.TiffImagePlugin.TiffImageFile, "_open", lambda self: (opened.append(1), real_open(self))[1])
+
+    response = client.put(
+        "/profile",
+        json={"avatar_url": "data:image/png;base64," + base64.b64encode(tiff.getvalue()).decode()},
+        headers=AUTH_HEADER,
+    )
+
+    assert response.status_code == 400
+    assert opened == []  # Pillow never ran its TIFF decoder

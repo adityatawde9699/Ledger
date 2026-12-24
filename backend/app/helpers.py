@@ -31,6 +31,11 @@ def _month_range(month: str) -> tuple[date, date]:
     return start, end
 
 
+# Uploaded images are decoded only as these formats: Pillow is told not to try any
+# other decoder (TIFF, PSD, ...), whatever the file claims to be.
+ALLOWED_IMAGE_FORMATS = ("PNG", "JPEG", "WEBP")
+
+
 def _cloud_ai_allowed(db: Session, user_id: str) -> bool:
     """True only when the user has opted in to sending data to cloud AI providers."""
     owner = db.get(User, user_id)

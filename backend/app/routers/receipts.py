@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from ..auth import get_current_user
 from ..config import settings
 from ..db import get_db
-from ..helpers import _client_ip
+from ..helpers import ALLOWED_IMAGE_FORMATS, _client_ip
 from ..models import ReceiptAttachment, Transaction, User
 from ..rate_limit import limiter
 from ..schemas import UserContext
@@ -45,7 +45,7 @@ async def scan_receipt(
     if _receipt_mime(content) not in {"image/png", "image/jpeg", "image/webp"}:
         raise HTTPException(status_code=400, detail="Upload a PNG, JPEG, or WebP image")
     try:
-        with Image.open(BytesIO(content)) as image:
+        with Image.open(BytesIO(content), formats=ALLOWED_IMAGE_FORMATS) as image:
             if image.width * image.height > 16_000_000:
                 raise ValueError("Image dimensions exceed limit")
             image.verify()
