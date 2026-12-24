@@ -73,6 +73,11 @@ class Settings(BaseSettings):
     max_import_rows: int = 5000
     # Failed/cancelled imports keep the raw statement only long enough to retry it.
     import_payload_retention_hours: int = 72
+    # Background loops. Uploads and retries start their own import immediately, so the
+    # recovery poll only catches jobs a restart interrupted. Each poll is a database
+    # query; on serverless Postgres (Neon) frequent polls keep compute from suspending.
+    import_recovery_interval_seconds: int = Field(default=900, ge=5)
+    maintenance_interval_seconds: int = Field(default=3600, ge=60)
 
     # Logging
     log_level: str = "info"

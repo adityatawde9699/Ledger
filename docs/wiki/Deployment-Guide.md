@@ -64,6 +64,28 @@ The Docker entrypoint applies migrations automatically. To run them by hand:
 cd backend && alembic upgrade head
 ```
 
+### Uptime monitoring (and keeping Render's free plan awake)
+Render's free plan stops the service after about 15 minutes without requests, and the next
+request waits while it starts again. An external uptime monitor fixes both problems: its
+requests keep the service running, and it alerts you when the API is down.
+
+1. Create a free monitor (UptimeRobot, Better Stack or cron-job.org) of type HTTP(S) for
+   `https://<your-api>.onrender.com/ping`, every 5–10 minutes, expecting status 200.
+   `/ping` needs no sign-in and does not touch the database, so it does not wake Postgres.
+2. Add an email or push alert for when the check fails twice in a row.
+3. Do not point the monitor at an endpoint that queries the database: on Neon that would
+   stop compute from ever suspending and use up the free plan's compute hours.
+
+The API's own background work is paced for this. The import recovery poll runs every
+`IMPORT_RECOVERY_INTERVAL_SECONDS` (default 900; uploads and retries start immediately and
+do not wait for it) and maintenance every `MAINTENANCE_INTERVAL_SECONDS` (default 3600).
+
+Limits that a monitor cannot remove: the free plan's monthly instance hours cover one
+service running all month, so this only works if it is your only free service; Render can
+still restart free instances (deploys, maintenance, exceeding 512 MB), each followed by a
+cold start; and check Render's current free-plan terms on keep-alive traffic. For an API
+that must stay up, use a paid instance and keep the monitor for alerts.
+
 ### Daily Backups
 ```bash
 pg_dump -h localhost -U ledger ledger | gzip > backup_$(date +%Y%m%d).sql.gz

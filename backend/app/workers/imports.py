@@ -374,14 +374,19 @@ def _next_recoverable_import() -> str | None:
 
 
 async def _import_recovery_loop() -> None:
-    """Recover pending jobs after a process restart."""
+    """Recover jobs a process restart interrupted.
+
+    New uploads and retries are started directly by _schedule_import, so this checks
+    once at startup, drains whatever it finds, then rechecks only every
+    IMPORT_RECOVERY_INTERVAL_SECONDS (each check is a database query).
+    """
     await asyncio.sleep(1)
     while True:
         job_id = await asyncio.to_thread(_next_recoverable_import)
         if job_id:
             await _process_import_job(job_id)
         else:
-            await asyncio.sleep(5)
+            await asyncio.sleep(settings.import_recovery_interval_seconds)
 
 
 # Strong references keep in-flight import tasks from being garbage-collected mid-run.

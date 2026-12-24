@@ -104,4 +104,5 @@ async def _maintenance_loop() -> None:
             await asyncio.to_thread(_run_maintenance_cycle)
         except Exception:
             logger.exception("maintenance.cycle_crashed")
-        await asyncio.sleep(300)
+        # Notifications are capped at one per user per day, so hourly is frequent enough.
+        await asyncio.sleep(settings.maintenance_interval_seconds)
