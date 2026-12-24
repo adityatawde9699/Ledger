@@ -177,7 +177,9 @@ private fun Shell(snackbar: SnackbarHostState, launchTarget: String?, onTargetHa
     val profile = session.profile
     val scope = rememberCoroutineScope()
 
-    LaunchedEffect(launchTarget) {
+    // The navigation graph only exists once the profile has loaded, so wait for it.
+    LaunchedEffect(launchTarget, profile != null) {
+        if (profile == null) return@LaunchedEffect
         when (launchTarget) {
             null -> return@LaunchedEffect
             "add" -> addOpen = true
