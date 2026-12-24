@@ -3,6 +3,7 @@ package app.ledger
 import android.app.Application
 import app.ledger.auth.AuthManager
 import app.ledger.core.Api
+import app.ledger.core.OfflineQueue
 import app.ledger.core.SessionStore
 import app.ledger.sms.SmsSettings
 
@@ -14,6 +15,8 @@ class LedgerApp : Application() {
         private set
     lateinit var sms: SmsSettings
         private set
+    lateinit var offline: OfflineQueue
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -22,6 +25,7 @@ class LedgerApp : Application() {
         auth = AuthManager(api, SessionStore(this))
         api.authority = auth
         sms = SmsSettings(this)
+        offline = OfflineQueue(this)
         auth.restore()
     }
 
