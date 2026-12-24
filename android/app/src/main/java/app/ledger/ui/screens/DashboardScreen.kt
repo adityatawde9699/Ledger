@@ -513,6 +513,7 @@ fun ImportJobsCard(jobs: List<ImportJob>, onChanged: () -> Unit, onUploadAgain: 
                         if (busy == job.id) "Retrying" else "Retry", { act(job, "Import retry started") { api.postJson("/imports/jobs/${job.id}/retry") } },
                         enabled = busy != job.id)
                     job.status in setOf("failed", "cancelled") -> SecondaryButton("Upload again", onUploadAgain)
+                    job.status in setOf("done", "completed") -> {}
                     else -> SecondaryButton(if (busy == job.id) "Cancelling" else "Cancel",
                         { act(job, "Import cancelled") { api.postJson("/imports/jobs/${job.id}/cancel") } }, enabled = busy != job.id)
                 }

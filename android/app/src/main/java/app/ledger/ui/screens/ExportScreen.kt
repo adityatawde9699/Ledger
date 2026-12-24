@@ -83,9 +83,9 @@ fun ExportScreen() {
             }
             item("gst-sum") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatTile("Base", Fmt.money(report.n("total_base")), Modifier.weight(1f), sub = "Excl. GST")
-                    StatTile("GST", Fmt.money(report.n("total_gst")), Modifier.weight(1f), sub = "Tax paid", tone = LedgerColors.Negative)
-                    StatTile("Total", Fmt.money(report.n("total_with_gst")), Modifier.weight(1f), sub = "Incl. GST")
+                    StatTile("Base", Fmt.compact(report.n("total_base")), Modifier.weight(1f), sub = "Excl. GST")
+                    StatTile("GST", Fmt.compact(report.n("total_gst")), Modifier.weight(1f), sub = "Tax paid", tone = LedgerColors.Negative)
+                    StatTile("Total", Fmt.compact(report.n("total_with_gst")), Modifier.weight(1f), sub = "Incl. GST")
                 }
             }
             item("gst-table") {
