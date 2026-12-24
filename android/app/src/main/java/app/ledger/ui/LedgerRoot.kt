@@ -219,7 +219,7 @@ private fun Shell(snackbar: SnackbarHostState, launchTarget: String?, onTargetHa
                         }
                     }
                 },
-                title = { Text(if (isTab) "Ledger" else current.title, style = MaterialTheme.typography.titleMedium) },
+                title = { if (isTab) Text("Ledger", style = MaterialTheme.typography.titleMedium) },
                 actions = {
                     IconButton(onClick = { nav.open(Screen.Transactions, search = true) }) {
                         Icon(Icons.Outlined.Search, contentDescription = "Search transactions")
