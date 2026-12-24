@@ -570,7 +570,7 @@ private fun RecurringCard(payments: List<JsonObject>, rules: List<RecurringRule>
 }
 
 @Composable
-private fun AnomaliesCard(anomalies: List<JsonObject>, onOpen: (String?) -> Unit) {
+internal fun AnomaliesCard(anomalies: List<JsonObject>, onOpen: (String?) -> Unit) {
     val dismissed = remember { mutableStateListOf<String>().apply { addAll(LocalPrefs.dismissedAnomalies()) } }
     var showAll by remember { mutableStateOf(false) }
     val visible = anomalies.filter { it.s("transaction_id") !in dismissed }
@@ -607,7 +607,7 @@ private fun AnomaliesCard(anomalies: List<JsonObject>, onOpen: (String?) -> Unit
 }
 
 @Composable
-private fun CashFlowCard(summary: JsonObject) {
+internal fun CashFlowCard(summary: JsonObject) {
     var byDay by remember { mutableStateOf(false) }
     val months = summary.o("by_month")?.entries?.sortedBy { it.key }.orEmpty()
     val days = summary.o("by_day")?.entries?.sortedBy { it.key }?.takeLast(14).orEmpty()
@@ -630,7 +630,7 @@ private fun CashFlowCard(summary: JsonObject) {
 }
 
 @Composable
-private fun CategoryCard(summary: JsonObject, onOpen: (String) -> Unit) {
+internal fun CategoryCard(summary: JsonObject, onOpen: (String) -> Unit) {
     val rows = summary.o("by_category")?.entries
         ?.map { it.key to (it.value.asNumber() ?: BigDecimal.ZERO) }
         ?.filter { it.second > BigDecimal.ZERO }
@@ -665,7 +665,7 @@ private fun CategoryCard(summary: JsonObject, onOpen: (String) -> Unit) {
 }
 
 @Composable
-private fun ForecastCard(forecast: JsonObject, summary: JsonObject) {
+internal fun ForecastCard(forecast: JsonObject, summary: JsonObject) {
     val actual = summary.o("by_category")
     val rows = forecast.o("by_category")?.entries?.map { (category, value) ->
         Triple(category, value.obj().d("projected_30d") ?: 0.0, value.obj().s("trend"))
@@ -716,7 +716,7 @@ private fun TopMerchants(merchants: List<JsonObject>) {
 }
 
 @Composable
-private fun FeedbackButtons(id: String, options: List<Pair<String, String>>) {
+internal fun FeedbackButtons(id: String, options: List<Pair<String, String>>) {
     val api = LocalSession.current.api
     val scope = rememberCoroutineScope()
     var given by remember(id) { mutableStateOf(LocalPrefs.feedbackGiven(id)) }

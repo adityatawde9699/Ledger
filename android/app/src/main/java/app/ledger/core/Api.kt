@@ -163,6 +163,11 @@ class Api(val baseUrl: String) {
             close(ApiException(code, errorMessage(code, text)))
             return@callbackFlow
         }
+        response.header("X-Conversation-Id")?.let { id ->
+            send(kotlinx.serialization.json.buildJsonObject {
+                put("type", JsonPrimitive("conversation")); put("id", JsonPrimitive(id))
+            })
+        }
         try {
             val source = response.body.source()
             while (!source.exhausted()) {
@@ -170,6 +175,7 @@ class Api(val baseUrl: String) {
                 if (!line.startsWith("data: ")) continue
                 val raw = line.removePrefix("data: ")
                 if (raw == "[DONE]") break
+                if (raw.startsWith("[ERROR]")) throw ApiException(500, raw.removePrefix("[ERROR]").trim().ifBlank { "The advisor couldn't answer." })
                 val element = runCatching { LedgerJson.parseToJsonElement(raw) }.getOrElse { JsonPrimitive(raw) }
                 send(element)
             }
