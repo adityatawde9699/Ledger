@@ -11,7 +11,7 @@ from fastapi.responses import Response
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 
-from .auth import SESSION_COOKIE
+from .auth import session_token as request_session_token
 from .config import settings
 from .db import SessionLocal
 from .models import AppSession
@@ -24,7 +24,7 @@ logger = logging.getLogger("ledger.api")
 def _rate_limit_identity(request: Request) -> str:
     # Signed-in traffic is keyed on the session alone: behind the Vercel/Render proxies the
     # client IP is shared (or spoofable), so mixing it in would merge users or mint new buckets.
-    session_token = request.cookies.get(SESSION_COOKIE)
+    session_token, _ = request_session_token(request)
     if session_token:
         return f"session:{hashlib.sha256(session_token.encode()).hexdigest()[:24]}"
     return f"ip:{get_remote_address(request)}"
@@ -77,7 +77,7 @@ async def categorized_rate_limits(request: Request, call_next):
                 # in the threadpool so one slow call cannot stall every other request.
                 count = await run_in_threadpool(
                     _security_rate_count, category, window,
-                    request.cookies.get(SESSION_COOKIE), get_remote_address(request),
+                    request_session_token(request)[0], get_remote_address(request),
                 )
             except Exception:
                 return Response(status_code=503, content="Rate limiter unavailable", headers={

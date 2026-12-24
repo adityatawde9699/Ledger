@@ -7,11 +7,11 @@ import logging
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import Response
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from ..auth import SESSION_COOKIE, SESSION_HOURS, _verify_token, create_session, get_current_user
+from ..auth import SESSION_COOKIE, SESSION_HOURS, _verify_token, create_session, get_current_user, session_token
 from ..config import settings
 from ..db import get_db
 from ..models import AppSession
@@ -43,6 +43,21 @@ def login_session(payload: GoogleLogin, request: Request, response: Response, db
     return {"user": user.model_dump()}
 
 
+@router.post("/auth/native/session")
+def login_native_session(payload: GoogleLogin, db: Session = Depends(get_db)):
+    """Sign-in for the native Android app: same Google ID token check, but the session
+    token is returned in the body for the app to keep in encrypted storage and send as
+    `Authorization: Bearer`. No cookie is set, so no Origin check is needed."""
+    if settings.auth_provider != "google":
+        raise HTTPException(status_code=404, detail="Unavailable")
+    user = _verify_token(payload.credential)
+    token = create_session(db, user)
+    return JSONResponse(
+        {"token": token, "expires_in": SESSION_HOURS * 3600, "user": user.model_dump()},
+        headers={"Cache-Control": "no-store"},
+    )
+
+
 @router.get("/auth/session")
 def read_session(user: UserContext = Depends(get_current_user)):
     return {"user": user.model_dump()}
@@ -61,7 +76,7 @@ def reauthenticate(payload: GoogleLogin, request: Request, user: UserContext = D
         datetime.now(UTC).timestamp() - 300 <= decoded["iat"] <= datetime.now(UTC).timestamp() + 60
     ):
         raise HTTPException(status_code=401, detail="Recent Google authentication required")
-    token = request.cookies.get(SESSION_COOKIE)
+    token, _ = session_token(request)
     session = db.get(AppSession, hashlib.sha256(token.encode()).hexdigest())
     session.reauthed_at = datetime.now(UTC)
     db.commit()
@@ -70,9 +85,9 @@ def reauthenticate(payload: GoogleLogin, request: Request, user: UserContext = D
 
 @router.delete("/auth/session")
 def logout_session(request: Request, response: Response, db: Session = Depends(get_db)):
-    if request.headers.get("origin") not in settings.get_cors_origins():
+    token, from_header = session_token(request)
+    if not from_header and request.headers.get("origin") not in settings.get_cors_origins():
         raise HTTPException(status_code=403, detail="Invalid request origin")
-    token = request.cookies.get(SESSION_COOKIE)
     if token:
         db.query(AppSession).filter(AppSession.token_hash == hashlib.sha256(token.encode()).hexdigest()).delete()
         db.commit()

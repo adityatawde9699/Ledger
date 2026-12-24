@@ -17,6 +17,26 @@ from .schemas import UserContext
 _google_verify_lock = Lock()
 SESSION_COOKIE = "ledger_session"
 SESSION_HOURS = 12
+
+
+def session_token(request: Request) -> tuple[str | None, bool]:
+    """Return the request's session token and whether it came from an Authorization header.
+
+    Browsers carry the session in the ledger_session cookie. The native Android app keeps
+    it on the device and sends it as `Authorization: Bearer <token>` instead. A cross-site
+    page cannot make a browser attach that header (it is not a CORS-safelisted header and
+    is never sent automatically), so header sessions need no Origin check; cookie sessions do.
+    """
+    cookie = request.cookies.get(SESSION_COOKIE)
+    if cookie:
+        return cookie, False
+    if settings.auth_provider == "google":
+        authorization = request.headers.get("authorization", "")
+        if authorization.lower().startswith("bearer "):
+            token = authorization.split(" ", 1)[1].strip()
+            if token:
+                return token, True
+    return None, False
 logger = logging.getLogger("ledger.auth")
 
 
@@ -125,13 +145,13 @@ def get_current_user(
     db: Session = Depends(get_db),
 ) -> UserContext:
     if settings.auth_provider == "google":
-        token = request.cookies.get(SESSION_COOKIE)
+        token, from_header = session_token(request)
         if not token:
             raise HTTPException(status_code=401, detail="Session required")
         session = db.get(AppSession, hashlib.sha256(token.encode()).hexdigest())
         if not session or _as_utc(session.expires_at) <= datetime.now(UTC):
             raise HTTPException(status_code=401, detail="Session expired")
-        if request.method not in {"GET", "HEAD", "OPTIONS"}:
+        if not from_header and request.method not in {"GET", "HEAD", "OPTIONS"}:
             origin = request.headers.get("origin")
             if origin not in settings.get_cors_origins():
                 raise HTTPException(status_code=403, detail="Invalid request origin")
@@ -167,7 +187,7 @@ def require_recent_auth(request: Request, user: UserContext = Depends(get_curren
                         db: Session = Depends(get_db)) -> UserContext:
     if settings.auth_provider != "google":
         return user
-    token = request.cookies.get(SESSION_COOKIE)
+    token, _ = session_token(request)
     session = db.get(AppSession, hashlib.sha256(token.encode()).hexdigest()) if token else None
     if not session or not session.reauthed_at or _as_utc(session.reauthed_at) < datetime.now(UTC) - timedelta(minutes=5):
         raise HTTPException(status_code=428, detail="Recent Google authentication required")
