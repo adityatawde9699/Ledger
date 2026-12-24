@@ -9,6 +9,9 @@ pandas>=2.2.0,<3.0.0
 openpyxl>=3.1.0,<4.0.0
 xlrd>=2.0.0,<3.0.0
 odfpy>=1.4.1,<2.0.0
+# Hardens XML parsing in openpyxl (XLSX) and odfpy (ODS) against entity-expansion attacks.
+# odfpy pulls it in today; listed so the protection does not depend on that.
+defusedxml>=0.7.1,<1.0.0
 pdfplumber>=0.11.0,<1.0.0
 httpx>=0.28.1,<1.0.0
 google-auth[requests]>=2.35.0,<3.0.0
@@ -17,10 +20,8 @@ cryptography>=50.0.0,<51.0.0
 pillow>=13.0.0,<14.0.0
 slowapi>=0.1.0,<1.0.0
 upstash-redis>=1.8.0,<2.0.0
-# Free Tier AI Providers
+# Free Tier AI Providers (Cerebras uses the OpenAI-compatible client; Mistral OCR uses httpx)
 groq>=0.13.0,<1.0.0
 google-genai>=3.0.0,<4.0.0
-cerebras-cloud-sdk>=1.0.0,<2.0.0
 openai>=1.50.0,<2.0.0
-mistralai>=1.0.0,<2.0.0
 cohere>=5.0.0,<8.0.0

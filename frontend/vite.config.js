@@ -1,11 +1,10 @@
-import { defineConfig, splitVendorChunkPlugin } from "vite";
+import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
   plugins: [
     react(),
-    splitVendorChunkPlugin(), // Split recharts/lucide into separate vendor chunks
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: [
